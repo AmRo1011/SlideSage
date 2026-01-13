@@ -1,50 +1,107 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: 0.0.0 → 1.0.0
+- Added sections: All (initial constitution)
+- Templates requiring updates: ✅ All templates verified compatible
+- Follow-up TODOs: None
+-->
+
+# AI Quizzer Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Security First (NON-NEGOTIABLE)
+All sensitive credentials (LLM API keys, database passwords, third-party tokens) MUST be loaded from environment variables via `.env` file. Hardcoding secrets in source code is strictly forbidden. The `.env` file MUST be listed in `.gitignore` and never committed to version control.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+**Rationale**: Prevents credential leaks and ensures secure deployment across environments.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Modular Architecture
+All application code MUST reside under `src/` with clear separation of concerns:
+- `src/extractors/` - Document parsing (PDF, PPTX)
+- `src/generators/` - LLM-based question generation
+- `src/models/` - Data models and schemas
+- `src/cache/` - Caching layer
+- `src/ui/` - Streamlit UI components
+- `src/utils/` - Shared utilities
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Each module MUST be independently testable with clear interfaces.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+**Rationale**: Enables maintainability, testability, and future extensibility.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### III. Strict JSON Schema Output (NON-NEGOTIABLE)
+LLM-generated questions MUST conform to a strict JSON schema:
+```json
+{
+  "question": "string",
+  "options": {
+    "A": "string",
+    "B": "string", 
+    "C": "string",
+    "D": "string"
+  },
+  "correct_answer": "A|B|C|D",
+  "difficulty": "easy|medium|hard",
+  "evidence": {
+    "lecture_name": "string",
+    "slide_number": "integer",
+    "excerpt": "string"
+  }
+}
+```
+The system MUST validate generated content against this schema before presenting to users.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+**Rationale**: Ensures consistent data structure for UI rendering and user experience.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### IV. Caching Strategy
+The system MUST implement caching to avoid regenerating questions for the same lecture content:
+- Cache key MUST include: file hash + difficulty + question type
+- Cache MUST be invalidated when source files are modified
+- Cache storage SHOULD use local file system (JSON/pickle)
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: Reduces API costs and improves response times for repeated queries.
+
+### V. Evidence-Based Learning
+Every generated question MUST include traceable evidence:
+- Lecture name (original filename)
+- Slide/page number (1-indexed)
+- Exact text excerpt from source material
+
+The UI MUST display this evidence when showing correct/incorrect feedback.
+
+**Rationale**: Enables students to verify answers and learn from source materials.
+
+### VI. User Experience Excellence
+- Answer selection MUST trigger instant feedback (Correct/Incorrect)
+- Each question MUST have a "?" button for explanation
+- Difficulty levels (easy/medium/hard) MUST visually distinguish question complexity
+- UI MUST be responsive and accessible
+
+**Rationale**: Creates an engaging and effective learning experience.
+
+## Technology Stack
+
+- **Framework**: Streamlit (Python web app)
+- **Language**: Python 3.10+
+- **PDF Processing**: PyMuPDF (fitz) or pdfplumber
+- **PPTX Processing**: python-pptx
+- **LLM Integration**: OpenAI-compatible API (via python-dotenv for keys)
+- **Caching**: Local file-based caching with hashlib
+- **Data Validation**: Pydantic for schema validation
+
+## Development Workflow
+
+1. **Feature Development**: Follow TDD where practical - write tests for critical paths
+2. **Code Review**: All changes affecting LLM prompts or schema MUST be reviewed
+3. **Environment**: Use virtual environments (venv/conda)
+4. **Dependencies**: Maintain `requirements.txt` with pinned versions
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all ad-hoc practices. Any changes to core principles require:
+1. Documentation of the proposed change
+2. Impact analysis on existing features
+3. Update to this constitution with version increment
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+All development MUST verify compliance with these principles before merging.
+
+**Version**: 1.0.0 | **Ratified**: 2026-01-14 | **Last Amended**: 2026-01-14

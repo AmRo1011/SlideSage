@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Question",
+  "description": "Schema for LLM-generated MCQ questions",
+  "type": "object",
+  "required": ["question", "options", "correct_answer", "difficulty", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "question": {
+      "type": "string",
+      "description": "The question text",
+      "minLength": 10,
+      "maxLength": 1000
+    },
+    "options": {
+      "type": "object",
+      "description": "Four answer options labeled A through D",
+      "required": ["A", "B", "C", "D"],
+      "additionalProperties": false,
+      "properties": {
+        "A": {
+          "type": "string",
+          "description": "Option A text",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "B": {
+          "type": "string",
+          "description": "Option B text",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "C": {
+          "type": "string",
+          "description": "Option C text",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "D": {
+          "type": "string",
+          "description": "Option D text",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "correct_answer": {
+      "type": "string",
+      "description": "The letter of the correct answer",
+      "enum": ["A", "B", "C", "D"]
+    },
+    "difficulty": {
+      "type": "string",
+      "description": "Question difficulty level",
+      "enum": ["easy", "medium", "hard"]
+    },
+    "evidence": {
+      "type": "object",
+      "description": "Source reference from lecture material",
+      "required": ["lecture_name", "slide_number", "excerpt"],
+      "additionalProperties": false,
+      "properties": {
+        "lecture_name": {
+          "type": "string",
+          "description": "Original filename of the lecture",
+          "minLength": 1
+        },
+        "slide_number": {
+          "type": "integer",
+          "description": "Page or slide number (1-indexed)",
+          "minimum": 1
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "Relevant text excerpt from the source",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}
